@@ -102,7 +102,10 @@ export function Workspace() {
       didAutoOpen.current = true;
       const firstTime = !hasEnteredBefore();
       markEntered();
-      if (firstTime) windowManager.openApp("planet", { centered: true });
+      // On narrow screens the centered welcome window covers the desktop
+      // icons (labrats grandma run, 853px wide); the How It Works icon stays
+      // reachable instead of being buried under the window.
+      if (firstTime && window.innerWidth >= 1024) windowManager.openApp("planet", { centered: true });
     }
   }, [windowManager]);
 

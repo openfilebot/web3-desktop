@@ -235,6 +235,14 @@ a {
   box-shadow: 0 0 0 3px rgba(255, 235, 59, 0.85);
 }
 
+/* Tabbing into an app window lands on the iframe itself before focus passes
+   inside; give that stop the same halo so keyboard users can see where they are. */
+iframe:focus-visible {
+  outline: 2px solid var(--theme-focus-ring);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 4px rgba(255, 235, 59, 0.85);
+}
+
 .w98-button-sm {
   padding: 2px 7px;
   min-width: 0;
