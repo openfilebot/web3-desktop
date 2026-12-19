@@ -225,13 +225,14 @@ a {
 .w98-title-button:focus-visible,
 .w98-toolbar-button:focus-visible,
 .w98-tab:focus-visible {
-  outline: 1px dotted var(--theme-focus-ring);
+  outline: 2px solid var(--theme-focus-ring);
   outline-offset: -4px;
 }
 
 .w98-desktop-icon:focus-visible {
-  outline: 1px dotted var(--theme-focus-ring);
+  outline: 2px solid var(--theme-focus-ring);
   outline-offset: -2px;
+  box-shadow: 0 0 0 3px rgba(255, 235, 59, 0.85);
 }
 
 .w98-button-sm {

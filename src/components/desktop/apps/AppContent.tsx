@@ -120,7 +120,7 @@ const IFRAME_POLICIES: Partial<Record<AppId, IframePolicy>> = {
 };
 
 function buildIframeSandbox(appId: AppId, baseUrl: string): string {
-  const tokens = ["allow-scripts", "allow-popups", "allow-popups-to-tabs-only"];
+  const tokens = ["allow-scripts", "allow-popups"];
   let sameOriginMount = false;
   try {
     sameOriginMount =

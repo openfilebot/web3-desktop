@@ -66,7 +66,7 @@ export const THEMES: Record<string, ThemeDefinition> = {
       error: "#c41e1e",
       warning: "#996500",
       success: "#007a2f",
-      info: "#0044cc",
+      info: "#003399",
       windowFrame: "#0a0a0a",
       titleBarActive: "#000080",
       titleBarActiveGradient: "#1084d0",
