@@ -54,6 +54,12 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Build haven-aol sibling
+        working-directory: haven-aol/packages/typescript
+        run: |
+          npm ci
+          npm run build
+
       - name: Install dependencies
         working-directory: web3-desktop
         run: npm install --legacy-peer-deps
