@@ -38,6 +38,8 @@ export default defineConfig({
   resolve: {
     preserveSymlinks: true,
     alias: {
+      "haven-aol/stream-player": resolve(projectRoot, "../haven-aol/packages/typescript/src/stream-player.ts"),
+      "haven-aol/stream": resolve(projectRoot, "../haven-aol/packages/typescript/src/stream.ts"),
       "haven-aol": resolve(projectRoot, "../haven-aol/packages/typescript/src/types.ts"),
     },
   },

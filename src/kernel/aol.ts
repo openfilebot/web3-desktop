@@ -5,11 +5,13 @@ import type { Chain as HavenAolChain } from "haven-aol";
 import type { HavenOsConfig } from "./config.ts";
 import type { Eip1193Provider } from "./evm.ts";
 import { signEip712TypedData } from "./evm.ts";
-import { decryptFileFee } from "./fee.ts";
+import { bytesSource, concatenateChunks, openSealed, type SealedObject } from "haven-aol/stream";
+import { createStreamingPlayback, type StreamingPlayback } from "haven-aol/stream-player";
 import { currentEpochNow, type HavenGateRef } from "./protocol.ts";
 
-export { decryptFileFee, decryptFileFeeRange, deriveFeeKid, encryptFileFee, isFeeEnvelope } from "./fee.ts";
-export { closeFeeStreamSession, ensureFeeStreamServiceWorker, FeeStreamingSession } from "./feeStream.ts";
+export { isFeeEnvelope } from "haven-aol/stream";
+export type { KekKey, SealedObject } from "haven-aol/stream";
+export type { StreamingPlayback } from "haven-aol/stream-player";
 
 // The gate keyring's storage format lives in ./gateKeyring.ts (pure, no SDK
 // imports) so the entry graph stays light; this module (ICP agent + VetKD +
@@ -301,11 +303,42 @@ export function unwrapAesKeyFromGateJson(gateJson: string, vetKey: VetKey): Uint
   return ibeCt.decrypt(vetKey);
 }
 
+/** Open a FEE-sealed object via the shared `haven-aol/stream` module. KEK by value; never stored/logged here. */
+export function openSealedBytes(sealedBytes: Uint8Array, kek: Uint8Array, kid?: Uint8Array, signal?: AbortSignal): Promise<SealedObject> {
+  return openSealed(bytesSource(sealedBytes), kid ? { kek, kid } : { kek }, signal);
+}
+
+/** Decrypt a whole FEE envelope to plaintext (one shared path, no legacy formats). */
+export async function decryptFileFee(sealedBytes: Uint8Array, kek: Uint8Array, opts?: { kid?: Uint8Array; signal?: AbortSignal }): Promise<Uint8Array> {
+  const sealed = await openSealedBytes(sealedBytes, kek, opts?.kid, opts?.signal);
+  const chunks: Uint8Array[] = [];
+  for await (const chunk of sealed.chunks({ signal: opts?.signal })) chunks.push(chunk);
+  return concatenateChunks(chunks);
+}
+
+/** Authenticated plaintext range `[start, end)` of a FEE envelope. */
+export async function decryptFileFeeRange(sealedBytes: Uint8Array, kek: Uint8Array, start: number, end: number, opts?: { kid?: Uint8Array; signal?: AbortSignal }): Promise<Uint8Array> {
+  const sealed = await openSealedBytes(sealedBytes, kek, opts?.kid, opts?.signal);
+  return sealed.readRange(start, end - start, opts?.signal);
+}
+
 /**
- * Decrypts Haven's framed AES-GCM layout:
- * `[12-byte base IV][u32LE idx][u32LE len][ct+16 tag]*`
- * with fallback to legacy `[12-byte IV][ct+16 tag]`.
+ * MSE streaming playback (with seek restart) via shared `haven-aol/stream-player`,
+ * replacing the deleted service-worker `FeeStreamingSession`. Bind the real
+ * `<audio>`/`<video>` element via `bindMedia` (or pass `media` here); assign
+ * `playback.url` (or use `onUrl` on the Blob fallback path) to its `src`.
  */
+export async function createSealedStreamingPlayback(
+  sealedBytes: Uint8Array,
+  args: { kek: Uint8Array; kid?: Uint8Array; mimeType: string; media?: HTMLMediaElement | null; signal?: AbortSignal; onProgress?: (bytesAppended: number, plaintextSize: number) => void; onChunk?: (chunk: Uint8Array, plaintextOffset: number) => void; onUrl?: (url: string) => void; onError?: (error: Error) => void },
+): Promise<StreamingPlayback> {
+  const sealed = await openSealedBytes(sealedBytes, args.kek, args.kid, args.signal);
+  const playback = createStreamingPlayback(sealed, { mimeType: args.mimeType, signal: args.signal, onProgress: args.onProgress, onChunk: args.onChunk, onUrl: args.onUrl, onError: args.onError });
+  if (args.media) playback.bindMedia(args.media as Parameters<StreamingPlayback["bindMedia"]>[0]);
+  return playback;
+}
+
+/** Back-compat name within the kernel only: FEE is the sole sealed format. */
 export async function openFramedAesGcm(sealedBytes: Uint8Array, rawAesKey: Uint8Array): Promise<Uint8Array> {
   return decryptFileFee(sealedBytes, rawAesKey);
 }

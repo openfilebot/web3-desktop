@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
@@ -13,8 +17,18 @@
     "isolatedModules": true,
     "preserveSymlinks": true,
     "paths": {
-      "haven-aol": ["../haven-aol/packages/typescript/src/types.ts"]
+      "haven-aol": [
+        "../haven-aol/packages/typescript/src/types.ts"
+      ],
+      "haven-aol/stream": [
+        "../haven-aol/packages/typescript/src/stream.ts"
+      ],
+      "haven-aol/stream-player": [
+        "../haven-aol/packages/typescript/src/stream-player.ts"
+      ]
     }
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ]
 }
